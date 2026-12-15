@@ -112,7 +112,8 @@ function renderLab(lab) {
     <header class="lab-heading"><h4>${escapeText(lab.title)}</h4><span>Interactive lab</span></header>
     <div class="lab-content">
       <div class="schematic-panel"><div class="panel-label"><span>Original teaching schematic</span><span class="flow-legend"><span class="legend-current">● Current</span><span class="legend-signal">● Signal</span></span></div>
-        ${schematicSvg(lab.kind, lab.id, lab.mode)}</div>
+        ${schematicSvg(lab.kind, lab.id, lab.mode)}
+        ${lab.id.startsWith("op-") ? `<p class="schematic-caption">Yellow: conventional current for the indicated polarity; AC current reverses. Green: signal influence (not current through the op-amp inputs). Supply paths are omitted from the animation; op-amp input current is negligible.</p>` : ""}</div>
       <div class="instrument-panel"><div class="panel-label"><span>Oscilloscope · illustrative model</span><span>CH1 input · CH2 output</span></div>
         <canvas class="scope-canvas" id="${lab.id}-scope" width="640" height="240" aria-label="Live illustrative input and output oscilloscope trace"></canvas>
         <div class="scope-legend"><span>Input signal</span><span class="output">Output signal</span></div>
@@ -125,15 +126,11 @@ function renderLab(lab) {
 }
 
 function schematicSvg(kind, id, mode = "") {
+  const opampDiagram = opampSchematic(kind, id);
+  if (opampDiagram) return opampDiagram;
   const defs = `<defs><marker id="${id}-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#536872"/></marker></defs>`;
   let drawing = "";
   if (kind === "feedback") drawing = `<rect class="component" x="125" y="70" width="100" height="48" rx="4"/><text x="148" y="99">Amplifier A</text><circle class="component" cx="70" cy="94" r="15"/><text x="65" y="98">Σ</text><path class="wire" d="M24 94H55 M85 94H125 M225 94H350 M320 94V155H70V109"/><rect class="component" x="165" y="135" width="75" height="38" rx="4"/><text x="184" y="159">β network</text><text x="16" y="83">Vs</text><text x="355" y="98">Vo</text><text x="62" y="69">±</text><path class="signal-flow" d="M27 94H52 M88 94H118 M237 94H341"/><path class="current-flow" d="M327 94V148H249 M160 154H78V111"/>`;
-  else if (kind === "integrator") drawing = `<path class="wire" d="M20 92H90 M90 92H132 M177 92H220 M220 92L270 55V129Z M270 92H325"/><path class="component" d="M90 92l8-10 12 20 12-20 10 20 10-20 10 20 10-10"/><path class="wire" d="M325 92V35H145V55 M145 55v20"/><path class="component" d="M145 55v-8h60v16h-60"/><text x="95" y="78">R</text><text x="164" y="42">C</text><text x="238" y="96">−</text><text x="238" y="116">+</text><text x="20" y="82">Vin</text><text x="329" y="96">Vout</text><path class="signal-flow" d="M24 92H78"/><path class="current-flow" d="M24 92H78"/><path class="signal-flow" d="M289 92H321"/>`;
-  else if (kind === "log" || kind === "transimpedance") drawing = `<path class="wire" d="M22 98H180 M180 98H224 M268 98L318 60V136Z M318 98H365 M180 98V45H290V60"/><path class="wire" d="M180 98V150"/><path class="component" d="M230 45l8-8 9 16 9-16 9 16 9-8"/><text x="235" y="30">${kind === "log" ? "D" : "Rf"}</text><text x="190" y="91">−</text><text x="190" y="116">+</text><text x="22" y="88">${kind === "log" ? "Vin / R" : "Iin"}</text><text x="369" y="102">Vout</text><path class="ground" d="M167 150h26m-21 5h16m-11 5h6"/><path class="signal-flow" d="M28 98H158"/><path class="current-flow" d="M28 98H158"/><path class="signal-flow" d="M337 98H360"/>`;
-  else if (kind === "exponential") drawing = `<path class="wire" d="M22 98H120 M160 98H210 M210 98L260 60V136Z M260 98H355 M210 98V45H305V60"/><path class="component" d="M120 98l8-9 8 18 8-18 8 18 8-9"/><path class="component" d="M250 45l8-8 9 16 9-16 9 8"/><text x="126" y="80">D</text><text x="265" y="30">Rf</text><text x="218" y="92">−</text><text x="218" y="116">+</text><text x="22" y="88">Vin</text><text x="359" y="102">Vout</text><path class="ground" d="M197 150h26m-21 5h16m-11 5h6"/><path class="signal-flow" d="M28 98H112 M276 98H350"/><path class="current-flow" d="M28 98H112"/>`;
-  else if (kind === "vccs") drawing = `<path class="wire" d="M24 95H100 M100 95H156 M201 95L248 58V132Z M248 95H316 M316 95V145H100V95"/><path class="component" d="M100 95v-8h25v16h-25"/><text x="101" y="77">Rs</text><text x="218" y="93">−</text><text x="218" y="115">+</text><text x="22" y="84">Vin</text><text x="319" y="140">Load</text><text x="252" y="87">Vout</text><path class="signal-flow" d="M29 95H88"/><path class="current-flow" d="M108 95V139H295"/><path class="signal-flow" d="M268 95H309"/>`;
-  else if (kind === "instrumentation") drawing = `<path class="opamp" d="M115 35L170 70L115 105Z"/><path class="opamp" d="M115 115L170 150L115 185Z"/><path class="opamp" d="M260 70L315 105L260 140Z"/><path class="wire" d="M24 60H115 M24 160H115 M170 70H215V95H260 M170 150H215V115H260 M315 105H365"/><path class="component" d="M215 95v20h-25v-20z"/><text x="194" y="90">RG</text><text x="95" y="58">V1</text><text x="95" y="158">V2</text><text x="332" y="95">Vout</text><text x="125" y="73">+</text><text x="125" y="94">−</text><path class="signal-flow" d="M28 60H101 M28 160H101 M325 105H360"/><path class="current-flow" d="M30 60H90 M30 160H90"/>`;
-  else if (kind === "piecewise") drawing = `<path class="wire" d="M24 98H86 M86 98H140 M185 98L230 64V132Z M230 98H345 M140 98V46H280V64"/><path class="component" d="M86 98l8-10 12 20 12-20 12 20 12-20 10 10"/><path class="component" d="M178 46l9-8 10 16 10-16 9 8"/><text x="96" y="81">Rin</text><text x="186" y="32">D / threshold</text><text x="196" y="95">−</text><text x="196" y="115">+</text><text x="22" y="86">Vin</text><text x="350" y="102">Vout</text><path class="signal-flow" d="M28 98H72 M242 98H340"/><path class="current-flow" d="M28 98H72 M145 98V47H175"/>`;
   else if (kind === "filter" && mode === "highpass") drawing = `<path class="wire" d="M24 102H70 M112 102H165 M165 102H235 M275 102L318 68V136Z M318 102H365 M165 102V150H213"/><path class="component" d="M70 102v-8h42v16H70"/><path class="component" d="M213 150v-8h34v16h-34"/><path class="ground" d="M230 166h22m-18 5h14m-10 5h6"/><text x="76" y="84">C</text><text x="218" y="139">R</text><text x="291" y="103">+</text><text x="22" y="91">Vin</text><text x="369" y="106">Vout</text><path class="signal-flow" d="M28 102H62 M330 102H360"/><path class="current-flow" d="M28 102H62 M164 102V142H205"/>`;
   else if (kind === "filter" && mode === "bandpass") drawing = `<path class="wire" d="M24 102H70 M112 102H140 M176 102H206 M248 102H275 M315 102H365 M140 102V150H206 M275 102V150H315"/><path class="component" d="M70 102v-8h42v16H70"/><path class="component" d="M140 102l8-10 10 20 10-20 8 10"/><path class="component" d="M206 102v-8h42v16h-42"/><path class="component" d="M275 102V150h40"/><path class="ground" d="M188 150v16m-8 0h16m-12 5h8"/><path class="ground" d="M298 150v16m-8 0h16m-12 5h8"/><text x="84" y="84">C</text><text x="148" y="84">R</text><text x="219" y="84">C</text><text x="283" y="143">R</text><text x="22" y="91">Vin</text><text x="369" y="106">Vout</text><path class="signal-flow" d="M28 102H62 M326 102H360"/><path class="current-flow" d="M28 102H62 M138 102V142H180"/>`;
   else if (kind === "filter" && (mode === "bandstop" || mode === "notch")) drawing = `<path class="wire" d="M24 102H65 M65 102H145 M145 102H230 M230 102H325 M325 102H365 M65 102V50H145 M65 102V155H145 M230 102V50H325 M230 102V155H325"/><path class="component" d="M85 50l8-9 8 18 8-18 8 18 8-9"/><path class="component" d="M85 155v-8h34v16H85"/><path class="component" d="M250 50v-8h34v16h-34"/><path class="component" d="M250 155l8-9 8 18 8-18 8 18 8-9"/><path class="ground" d="M145 102v16m-8 0h16m-12 5h8"/><path class="ground" d="M325 102v16m-8 0h16m-12 5h8"/><text x="96" y="34">R</text><text x="92" y="145">C</text><text x="261" y="34">C</text><text x="263" y="145">R</text><text x="22" y="91">Vin</text><text x="369" y="106">Vout</text><path class="signal-flow" d="M28 102H57 M333 102H360"/><path class="current-flow" d="M28 102H57 M65 102V58H78"/>`;
@@ -215,11 +212,13 @@ function simulate(kind, x, mode = "") {
   } else if (kind === "log") {
     frequency = x[2] / 500;
     gain = Math.log(Math.max(x[0], 0.01) / 0.01) * x[1] * 7;
+    phase = 180;
     readings = [["Input", `${x[0].toFixed(2)} V`], ["Log output (model)", `${(-gain).toFixed(3)} V`], ["Thermal scale", `${x[1].toFixed(3)} V`]];
   } else if (kind === "exponential") {
     frequency = 0.6;
     gain = Math.exp(Math.min(3, x[0] / x[1])) * x[2] / 100;
-    readings = [["Input", `${x[0].toFixed(2)} V`], ["Exponential output (model)", `${gain.toFixed(2)} V`], ["Thermal scale", `${x[1].toFixed(3)} V`]];
+    phase = 180;
+    readings = [["Input", `${x[0].toFixed(2)} V`], ["Exponential output (model)", `${(-gain).toFixed(2)} V`], ["Thermal scale", `${x[1].toFixed(3)} V`]];
   } else if (kind === "piecewise") {
     outputType = "piecewise";
     gain = x[2];
@@ -397,7 +396,7 @@ function drawScope(ctx, width, height, model, kind, phaseShift = 0) {
       if (output && model.outputType === "integrator") value = -Math.asin(Math.sin(angle)) / (Math.PI / 2) * model.gain * model.amplitude;
       if (output && model.outputType === "piecewise") {
         const magnitude = Math.abs(input);
-        value = Math.sign(input) * (Math.min(magnitude, model.breakpoint) + Math.max(0, magnitude - model.breakpoint) * model.gain);
+        value = -Math.sign(input) * (Math.min(magnitude, model.breakpoint) + Math.max(0, magnitude - model.breakpoint) * model.gain);
       }
       if (kind === "oscillator" && output && model.readings[2][1] === "Not sustained") value *= Math.max(0, 1 - t * 1.3);
       if ((kind === "wien" || kind === "hartley") && output && model.readings[2]?.[0] === "Gain condition" && model.readings[2][1] !== "Near sustained") value *= 0.75;
