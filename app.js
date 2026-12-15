@@ -194,7 +194,18 @@ function simulate(kind, x, mode = "") {
     const positive = x[3] === 1;
     const denominator = positive ? 1 - loop : 1 + loop;
     gain = A / Math.max(Math.abs(denominator), 0.05);
-    readings = [["Loop gain Aβ", loop.toFixed(2)], ["Closed-loop gain magnitude", gain.toFixed(2)], ["Feedback condition", positive && loop >= 1 ? "Unstable threshold" : positive ? "Positive feedback" : "Negative feedback"], ["Input amplitude", `${x[2].toFixed(1)} V`]];
+    const oscillating = positive && loop >= 1;
+    const outputPeak = oscillating
+      ? loop > 1.02 ? 3.7 : 1.5
+      : gain * x[2];
+    frequency = 3;
+    outputType = "feedback";
+    readings = [
+      ["Loop gain Aβ", loop.toFixed(2)],
+      ["Closed-loop gain", gain.toFixed(2)],
+      ["Feedback response", oscillating ? loop > 1.02 ? "Oscillation growing" : "Sustained oscillation" : positive ? "Positive feedback · below threshold" : "Negative feedback"],
+      ["Output peak / clipping", `${Math.min(outputPeak, 3).toFixed(2)} V${outputPeak > 3 ? " · CLIPPING" : ""}`]
+    ];
   } else if (kind === "integrator") {
     frequency = x[1] / 500;
     outputType = "integrator";
@@ -259,7 +270,21 @@ function simulate(kind, x, mode = "") {
     gain = x[2];
     readings = [["Predicted tank frequency", `${Math.round(f0).toLocaleString()} Hz`], ["Tank L total", `${x[0]} μH`], ["Oscillation condition", x[2] >= 1 ? "Starts / sustained model" : "Decays"]];
   }
-  return { amplitude, gain, phase, frequency, outputType, breakpoint, readings };
+  return {
+    amplitude,
+    gain,
+    phase,
+    frequency,
+    outputType,
+    breakpoint,
+    feedback: kind === "feedback" ? {
+      inputAmplitude: x[2],
+      loopGain: x[0] * x[1],
+      positive: x[3] === 1,
+      oscillating: x[3] === 1 && x[0] * x[1] >= 1
+    } : null,
+    readings
+  };
 }
 
 function filterGain(mode, ratio, q) {
@@ -319,13 +344,50 @@ function drawScope(ctx, width, height, model, kind, phaseShift = 0) {
   for (let y = 0; y <= height; y += height / 6) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
   const center = height / 2;
   const scale = height * 0.28;
+  const feedbackScale = height / 8;
   const frequency = Math.max(0.25, Math.min(model.frequency, 5));
   const phase = model.phase * Math.PI / 180 + phaseShift;
+  if (model.outputType === "feedback") {
+    const rails = 3;
+    const yRail = rails * feedbackScale;
+    ctx.save();
+    ctx.strokeStyle = "#dc776e";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 5]);
+    for (const sign of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, center - sign * yRail);
+      ctx.lineTo(width, center - sign * yRail);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#dc9b95";
+    ctx.font = "10px system-ui";
+    ctx.fillText("+3 V rail", 8, center - yRail - 4);
+    ctx.fillText("−3 V rail", 8, center + yRail - 4);
+    ctx.restore();
+  }
   const drawWave = (color, output = false) => {
     ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2.4;
     for (let px = 0; px < width; px++) {
       const t = px / width;
       const angle = t * Math.PI * 2 * frequency;
+      if (model.outputType === "feedback") {
+        const input = model.feedback.inputAmplitude * Math.sin(angle + phaseShift);
+        let outputValue;
+        if (model.feedback.oscillating) {
+          const envelope = model.feedback.loopGain > 1.02
+            ? Math.min(3.7, 0.12 * Math.exp(t * Math.min(8, 2 + model.feedback.loopGain)))
+            : 1.5;
+          outputValue = envelope * Math.sin(angle + phaseShift);
+        } else {
+          outputValue = model.gain * input;
+        }
+        const value = output ? Math.max(-3, Math.min(3, outputValue)) : input;
+        const py = center - value * feedbackScale;
+        if (px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        continue;
+      }
       const input = model.outputType === "piecewise"
         ? (t * 2 - 1) * model.amplitude
         : model.outputType === "integrator"
@@ -346,7 +408,9 @@ function drawScope(ctx, width, height, model, kind, phaseShift = 0) {
   };
   drawWave("#28c78a", false);
   drawWave("#64a9ff", true);
-  ctx.fillStyle = "#8298a2"; ctx.font = "11px system-ui"; ctx.fillText("0", 8, center - 4); ctx.fillText("time →", width - 58, height - 8);
+  ctx.fillStyle = "#8298a2"; ctx.font = "11px system-ui";
+  ctx.fillText("0", 8, center - 4);
+  ctx.fillText(model.outputType === "feedback" && model.feedback.oscillating ? "Oscillation →" : "time →", width - 90, height - 8);
 }
 
 function animateCanvas(ctx, canvas, getModel) {
