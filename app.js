@@ -106,8 +106,9 @@ function renderLab(lab) {
   const isOscillator = ["oscillator", "wien", "hartley"].includes(lab.kind);
   const controls = lab.controls.map((label, index) => {
     const [min, max, step] = lab.ranges[index];
-    return `<div class="control"><label for="${lab.id}-${index}"><span>${escapeText(label)}</span><output id="${lab.id}-value-${index}"></output></label>
-      <input id="${lab.id}-${index}" type="range" min="${min}" max="${max}" step="${step}" value="${lab.default[index]}" aria-label="${escapeText(label)}"></div>`;
+    const displayLabel = index === 0 && lab.kind === "filter" && ["lowpass", "highpass"].includes(lab.mode) ? "Natural frequency" : label;
+    return `<div class="control"><label for="${lab.id}-${index}"><span>${escapeText(displayLabel)}</span><output id="${lab.id}-value-${index}"></output></label>
+      <input id="${lab.id}-${index}" type="range" min="${min}" max="${max}" step="${step}" value="${lab.default[index]}" aria-label="${escapeText(displayLabel)}"></div>`;
   }).join("");
   return `<section class="lab" data-lab="${lab.id}" data-kind="${lab.kind}" data-mode="${lab.mode || ""}">
     <header class="lab-heading"><h4>${escapeText(lab.title)}</h4><span>Interactive lab</span></header>
@@ -116,7 +117,7 @@ function renderLab(lab) {
         ${schematicSvg(lab.kind, lab.id, lab.mode)}
         ${isOscillator ? `<p class="schematic-caption">${lab.kind === "oscillator" ? "Block diagram: arrows show signal direction; individual circuit currents are not shown." : "Green: signal influence. Yellow: one representative instantaneous conventional current; AC currents reverse. Supply currents are omitted."} Scroll horizontally to view the complete diagram.</p>` : ""}
         ${lab.id.startsWith("op-") || lab.id.startsWith("filter-") ? `<p class="schematic-caption">Yellow: representative conventional current; AC currents reverse and branch currents differ in phase. Green: signal influence, not current through op-amp inputs. Supply-current paths are omitted.${lab.id.startsWith("filter-") ? " Scroll horizontally to view the complete schematic." : ""}</p>
-        ${lab.id.startsWith("filter-") ? `<p class="schematic-caption">${["bandpass", "bandstop", "notch"].includes(lab.mode) ? "The schematic shows an example topology. The adjustable Q in the idealised response model is not derived from these components." : lab.mode === "allpass" ? "This is a first-order all-pass; the Q control does not affect its ideal response." : lab.kind === "sallen-key" ? "The equal-component design model uses the stage gain K = 1 + Rf/Rg." : "The response model uses passband-normalised gain; the physical Sallen–Key stage has gain K = 1 + Rf/Rg."}</p>` : ""}` : ""}</div>
+        ${lab.id.startsWith("filter-") ? `<p class="schematic-caption">${["bandpass", "bandstop", "notch"].includes(lab.mode) ? "The schematic shows an example topology. The adjustable Q in the idealised response model is not derived from these components." : lab.mode === "allpass" ? "This is a first-order all-pass; the Q control does not affect its ideal response." : lab.kind === "sallen-key" ? "The equal-component design model uses the stage gain K = 1 + Rf/Rg. Natural frequency equals the −3 dB frequency only at Butterworth Q." : "The response model uses passband-normalised gain; the physical Sallen–Key stage has gain K = 1 + Rf/Rg. Natural frequency equals the −3 dB frequency only at Butterworth Q."}</p>` : ""}` : ""}</div>
       <div class="instrument-panel"><div class="panel-label"><span>Oscilloscope · illustrative model</span><span>${isOscillator ? "CH1 feedback · CH2 output" : "CH1 input · CH2 output"}</span></div>
         <canvas class="scope-canvas" id="${lab.id}-scope" width="640" height="240" aria-label="${isOscillator ? "Illustrative feedback and output oscilloscope trace" : "Live illustrative input and output oscilloscope trace"}"></canvas>
         <div class="scope-legend"><span>${isOscillator ? "Feedback (approx.)" : "Input signal"}</span><span class="output">Output signal</span></div>
@@ -292,7 +293,7 @@ function simulate(kind, x, mode = "") {
     frequency = testFrequency / 1000;
     gain = filterGain(mode, ratio, q);
     if (mode === "allpass") phase = -2 * Math.atan(ratio) * 180 / Math.PI;
-    readings = [["Cutoff / centre", `${Math.round(fc).toLocaleString()} Hz`], ["Test frequency", `${Math.round(testFrequency).toLocaleString()} Hz`], ["Model gain", `${gain.toFixed(3)} V/V`]];
+    readings = [[["lowpass", "highpass"].includes(mode) ? "Natural frequency" : "Characteristic / centre", `${Math.round(fc).toLocaleString()} Hz`], ["Test frequency", `${Math.round(testFrequency).toLocaleString()} Hz`], ["Model gain", `${gain.toFixed(3)} V/V`]];
   } else if (kind === "sallen-key") {
     const fc = x[0], capacitance = x[1], K = x[2];
     const q = 1 / Math.max(3 - K, 0.2);
