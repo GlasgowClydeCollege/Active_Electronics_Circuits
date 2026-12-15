@@ -105,6 +105,38 @@ h1 span { color: var(--gold); }
 .note { border: 1px solid #e6ddd3; border-radius: 5px; background: #faf7f3; padding: 12px 14px; color: #514943; font-size: 13px; line-height: 1.65; margin-top: 12px; }
 .note strong { color: var(--ink); }
 
+.feedback-topologies { margin: 22px 0; }
+.feedback-topologies > h3 { margin: 0 0 5px; font-size: 19px; line-height: 1.4; }
+.feedback-topologies > p { margin: 0 0 13px; color: var(--muted); font-size: 13px; }
+.feedback-topology-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.feedback-topology { min-width: 0; padding: 13px; border: 1px solid #e7e1d9; border-radius: 6px; background: #fff; box-shadow: 0 2px 7px #30241a0c; }
+.feedback-topology h4 { margin: 0; font-size: 15px; }
+.feedback-topology-class { margin: 2px 0 8px; color: var(--teal); font-size: 11px; font-weight: 700; }
+.feedback-diagram-wrap { overflow-x: auto; }
+.feedback-diagram { display: block; width: 100%; min-width: 390px; height: auto; }
+.feedback-diagram text { font-family: system-ui, sans-serif; text-anchor: middle; }
+.feedback-diagram .diagram-label { fill: #4a433f; font-size: 10px; }
+.feedback-diagram .diagram-plusminus { fill: #5a5350; font-size: 11px; font-weight: 700; }
+.feedback-diagram .diagram-sigma { fill: #242021; font-size: 16px; font-weight: 750; }
+.feedback-diagram .diagram-sum { fill: #f7f3ee; stroke: #655b55; stroke-width: 1.5; }
+.feedback-diagram .diagram-wire { fill: none; stroke: #655b55; stroke-width: 1.6; }
+.feedback-diagram .diagram-forward { fill: none; stroke: #2a7b76; stroke-width: 2; }
+.feedback-diagram .diagram-feedback, .feedback-diagram .diagram-sample { fill: none; stroke: #d97757; stroke-width: 2; }
+.feedback-diagram .diagram-feedback { stroke-dasharray: 4 3; }
+.feedback-diagram .diagram-block { fill: #f5f2ee; stroke: #655b55; stroke-width: 1.5; }
+.feedback-diagram .diagram-beta { fill: #fbf0e9; stroke: #b95f43; stroke-width: 1.5; }
+.feedback-diagram .diagram-sensor { fill: #e8f2ef; stroke: #2a7b76; stroke-width: 1.5; }
+.feedback-diagram .diagram-load { fill: #fff; stroke: #655b55; stroke-width: 1.5; }
+.feedback-diagram .diagram-node { fill: #655b55; }
+.feedback-diagram .diagram-block-title { fill: #242021; font-size: 10px; font-weight: 700; }
+.feedback-diagram .diagram-block-subtitle { fill: #5a5350; font-size: 10px; }
+.feedback-diagram .diagram-sensor-note, .feedback-diagram .diagram-feedback-label { fill: #a44f35; font-size: 9px; }
+.feedback-diagram .diagram-note { fill: #5a5350; font-size: 9px; text-anchor: start; }
+.feedback-topology-return, .feedback-topology-impedance { margin: 7px 0 0; color: #514943; font-size: 11px; line-height: 1.5; }
+.feedback-topology-return strong { color: #a44f35; }
+.feedback-topology-impedance { padding-top: 6px; border-top: 1px solid #eee8e0; color: #205e59; font-weight: 700; }
+.feedback-topology-key { margin-top: 13px !important; padding: 11px 13px; border-left: 3px solid var(--gold); background: #fbf3ee; font-size: 12px !important; }
+
 .lab { margin-top: 19px; border: 1px solid #d4e4e3; border-radius: 9px; overflow: hidden; background: #f9fcfb; }
 .lab-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; background: #eaf5f2; border-bottom: 1px solid #d4e4e3; }
 .lab-heading h4 { margin: 0; font-size: 13px; }
@@ -180,6 +212,7 @@ h1 span { color: var(--gold); }
   .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
   .unit-overview { grid-template-columns: repeat(2, 1fr); }
   .lab-content { grid-template-columns: 1fr; }
+  .feedback-topology-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 650px) {
   .topbar { min-height: 60px; padding: 8px 13px; gap: 8px; }

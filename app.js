@@ -42,7 +42,7 @@ function selectSection(id) {
 function renderTopic(section, topic, index) {
   return `<article class="topic-card">
     <header class="topic-header"><div class="topic-kicker">Section ${index + 1} · ${escapeText(section.title)}</div><h3>${escapeText(topic.title)}</h3><p>${escapeText(topic.summary)}</p></header>
-    <div class="topic-body"><div class="learning-copy">${topic.content}</div>${topic.note ? `<div class="note">${topic.note}</div>` : ""}
+    <div class="topic-body"><div class="learning-copy">${topic.content}</div>${section.id === "feedback" && index === 0 ? feedbackTopologyDiagrams() : ""}${topic.note ? `<div class="note">${topic.note}</div>` : ""}
       ${topic.lab ? renderLab(topic.lab) : ""}
       ${renderQuiz(`${section.id}-${index}-lesson`, "Knowledge check", topic.quiz)}
       ${topic.lab ? renderQuiz(`${topic.lab.id}-quiz`, "Lab knowledge check", topic.lab.quiz, true) : ""}
