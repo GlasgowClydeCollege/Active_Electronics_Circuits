@@ -3,18 +3,24 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f7f8">
+    <meta name="theme-color" content="#242021">
     <meta name="description" content="Interactive HND-level course in active electronic circuits, feedback, operational amplifiers, filters and oscillators.">
     <link rel="icon" href="data:,">
-    <title>Active Electronic Circuits | HND Interactive Course</title>
+    <title>Active Electronic Circuits | Glasgow Clyde College</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <header class="topbar">
       <a class="brand" href="#home" aria-label="Active Electronic Circuits home">
-        <span class="brand-mark" aria-hidden="true">∿</span>
-        <span><strong>Active Electronic Circuits</strong><small>HND · SCQF Level 8</small></span>
+        <img class="brand-mark" src="assets/glasgow-clyde-college-logo.png" alt="">
+        <span><strong>Glasgow Clyde College</strong><small>HND Electronic Engineering · DG2W 35 Active Electronic Circuits</small></span>
       </a>
+      <nav class="toplinks" aria-label="Page links">
+        <a href="#home">Unit overview</a>
+        <a href="#outcomes">Learning outcomes</a>
+        <a href="#course-view">Learning resources</a>
+        <a href="#assessment">Practical &amp; assessment</a>
+      </nav>
       <div class="topbar-tools">
         <span class="progress-label" id="progress-label">0 of 4 outcomes explored</span>
         <div class="progress-track" aria-label="Course progress"><span id="progress-bar"></span></div>
@@ -33,30 +39,39 @@
 
       <main id="main-content">
         <section class="welcome" id="home">
-          <div class="eyebrow">HND ELECTRONICS · UNIT DG2W 35</div>
-          <h1>Understand it.<br><span>Build it. Test it.</span></h1>
-          <p class="welcome-copy">Explore the circuits that shape, amplify and generate electrical signals. Work through the four unit outcomes, then use the interactive labs to change component values and observe the response.</p>
-          <div class="welcome-meta">
-            <span>4 outcomes</span><i></i><span>20 guided labs</span><i></i><span>Self-marking checks</span>
+          <div class="welcome-inner">
+            <div class="eyebrow">Higher National Unit · DG2W 35 · SCQF level 8</div>
+            <h1>Active Electronic Circuits</h1>
+            <p class="welcome-copy">Complete notes, worked examples and interactive circuit labs for feedback, operational amplifiers, filters and oscillators.</p>
+            <div class="welcome-meta">
+              <span>4 outcomes</span><i></i><span>20 guided labs</span><i></i><span>Self-marking checks</span>
+            </div>
+            <button class="primary-button" id="start-course">Start learning <span aria-hidden="true">→</span></button>
           </div>
-          <button class="primary-button" id="start-course">Start learning <span aria-hidden="true">→</span></button>
         </section>
 
-        <section class="unit-overview" aria-label="Course outcomes">
-          <article><span class="outcome-number">01</span><h2>Feedback</h2><p>Analyse positive and negative feedback and their effects on amplifier performance.</p></article>
-          <article><span class="outcome-number">02</span><h2>Op-amp circuits</h2><p>Analyse seven common operational amplifier circuits and their applications.</p></article>
-          <article><span class="outcome-number">03</span><h2>Filters</h2><p>Compare filter responses and design a second-order active filter.</p></article>
-          <article><span class="outcome-number">04</span><h2>Oscillators</h2><p>Explain sustained oscillation and investigate Hartley and Wien bridge circuits.</p></article>
-        </section>
-        <aside class="assessment-card">
-          <div><span class="eyebrow">HOW THE UNIT IS ASSESSED</span><h2>Knowledge plus practical evidence</h2></div>
-          <p>The supplied specification describes one supervised, closed-book written paper covering all four outcomes (2 hours; scientific calculator permitted) and one individually completed practical exercise from Outcomes 2, 3 or 4 (up to 2 hours). Record circuit function, measurements, simulation package/results, waveforms, calculations and conclusions.</p>
-        </aside>
+        <div class="content">
+          <nav class="toc" aria-label="Course overview links">
+            <a href="#outcomes">Outcomes</a><a href="#course-view">Course map</a><a href="#assessment">Assessment</a><a href="#course-view">Labs</a>
+          </nav>
+          <h2 id="outcomes">Unit outcomes</h2>
+          <section class="unit-overview" aria-label="Course outcomes">
+            <article><span class="badge">Outcome 1</span><h3>Feedback</h3><p>Analyse positive and negative feedback and their effects on amplifier performance.</p></article>
+            <article><span class="badge">Outcome 2</span><h3>Op-amp circuits</h3><p>Analyse seven common operational amplifier circuits and their applications.</p></article>
+            <article><span class="badge">Outcome 3</span><h3>Active filters</h3><p>Compare filter responses and design a second-order active filter.</p></article>
+            <article><span class="badge">Outcome 4</span><h3>Oscillators</h3><p>Explain sustained oscillation and investigate Hartley and Wien bridge circuits.</p></article>
+          </section>
+          <h2 id="assessment">Practical and assessment</h2>
+          <aside class="assessment-card">
+            <div><span class="eyebrow">HOW THE UNIT IS ASSESSED</span><h3>Knowledge plus practical evidence</h3></div>
+            <p>The supplied specification describes one supervised, closed-book written paper covering all four outcomes (2 hours; scientific calculator permitted) and one individually completed practical exercise from Outcomes 2, 3 or 4 (up to 2 hours). Record circuit function, measurements, simulation package/results, waveforms, calculations and conclusions.</p>
+          </aside>
 
-        <section class="course-view" id="course-view" aria-live="polite"></section>
-        <footer class="page-footer">Active Electronic Circuits · DG2W 35 · Learning resource aligned to the supplied HN Unit Specification</footer>
+          <section class="course-view" id="course-view" aria-live="polite"></section>
+        </div>
       </main>
     </div>
+    <footer class="page-footer">DG2W 35 · Active Electronic Circuits · Learning resource aligned to the supplied HN Unit Specification.</footer>
     <script src="course-data.js"></script>
     <script src="opamp-schematics.js"></script>
     <script src="filter-schematics.js"></script>
