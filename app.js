@@ -103,6 +103,7 @@ function bindQuiz(quizElement) {
 }
 
 function renderLab(lab) {
+  const isOscillator = ["oscillator", "wien", "hartley"].includes(lab.kind);
   const controls = lab.controls.map((label, index) => {
     const [min, max, step] = lab.ranges[index];
     return `<div class="control"><label for="${lab.id}-${index}"><span>${escapeText(label)}</span><output id="${lab.id}-value-${index}"></output></label>
@@ -113,11 +114,21 @@ function renderLab(lab) {
     <div class="lab-content">
       <div class="schematic-panel"><div class="panel-label"><span>Original teaching schematic</span><span class="flow-legend"><span class="legend-current">● Current</span><span class="legend-signal">● Signal</span></span></div>
         ${schematicSvg(lab.kind, lab.id, lab.mode)}
+        ${isOscillator ? `<p class="schematic-caption">${lab.kind === "oscillator" ? "Block diagram: arrows show signal direction; individual circuit currents are not shown." : "Green: signal influence. Yellow: one representative instantaneous conventional current; AC currents reverse. Supply currents are omitted."} Scroll horizontally to view the complete diagram.</p>` : ""}
         ${lab.id.startsWith("op-") || lab.id.startsWith("filter-") ? `<p class="schematic-caption">Yellow: representative conventional current; AC currents reverse and branch currents differ in phase. Green: signal influence, not current through op-amp inputs. Supply-current paths are omitted.${lab.id.startsWith("filter-") ? " Scroll horizontally to view the complete schematic." : ""}</p>
         ${lab.id.startsWith("filter-") ? `<p class="schematic-caption">${["bandpass", "bandstop", "notch"].includes(lab.mode) ? "The schematic shows an example topology. The adjustable Q in the idealised response model is not derived from these components." : lab.mode === "allpass" ? "This is a first-order all-pass; the Q control does not affect its ideal response." : lab.kind === "sallen-key" ? "The equal-component design model uses the stage gain K = 1 + Rf/Rg." : "The response model uses passband-normalised gain; the physical Sallen–Key stage has gain K = 1 + Rf/Rg."}</p>` : ""}` : ""}</div>
-      <div class="instrument-panel"><div class="panel-label"><span>Oscilloscope · illustrative model</span><span>CH1 input · CH2 output</span></div>
-        <canvas class="scope-canvas" id="${lab.id}-scope" width="640" height="240" aria-label="Live illustrative input and output oscilloscope trace"></canvas>
-        <div class="scope-legend"><span>Input signal</span><span class="output">Output signal</span></div>
+      <div class="instrument-panel"><div class="panel-label"><span>Oscilloscope · illustrative model</span><span>${isOscillator ? "CH1 feedback · CH2 output" : "CH1 input · CH2 output"}</span></div>
+        <canvas class="scope-canvas" id="${lab.id}-scope" width="640" height="240" aria-label="${isOscillator ? "Illustrative feedback and output oscilloscope trace" : "Live illustrative input and output oscilloscope trace"}"></canvas>
+        <div class="scope-legend"><span>${isOscillator ? "Feedback (approx.)" : "Input signal"}</span><span class="output">Output signal</span></div>
+        ${isOscillator ? `<div class="scope-controls">
+          <label for="${lab.id}-timebase">Timebase <select id="${lab.id}-timebase" class="scope-timebase">
+            <option value="auto">Auto (about 2 cycles)</option>
+            ${oscillatorTimebases.map((value) => `<option value="${value}">${formatTimebase(value)}</option>`).join("")}
+          </select></label>
+          <div class="scope-buttons"><button type="button" class="scope-run">Run</button><button type="button" class="scope-single">Single capture</button><button type="button" class="scope-hold">Hold</button></div>
+          <p class="scope-status" role="status"></p>
+          <p class="scope-explanation">Triggered on CH2 rising through 0 V. Single capture freezes a simulated sweep, including its timebase; Run resumes. The envelope and feedback amplitude are illustrative, not measured waveforms${lab.kind === "hartley" ? "; the feedback tap is modelled as half the output" : ""}.</p>
+        </div>` : ""}
         ${lab.kind === "filter" || lab.kind === "sallen-key" ? `<div class="response-panel"><div class="panel-label"><span>Frequency response · model</span><span>Magnitude · dB</span></div><canvas class="response-canvas" width="640" height="190" aria-label="Modeled filter frequency response"></canvas></div>` : ""}
       </div>
       <div class="lab-controls">${controls}</div>
@@ -127,6 +138,8 @@ function renderLab(lab) {
 }
 
 function schematicSvg(kind, id, mode = "") {
+  const oscillatorDiagram = oscillatorSchematic(kind, id);
+  if (oscillatorDiagram) return oscillatorDiagram;
   const opampDiagram = opampSchematic(kind, id);
   if (opampDiagram) return opampDiagram;
   const filterDiagram = filterSchematic(kind, id, mode);
@@ -134,8 +147,6 @@ function schematicSvg(kind, id, mode = "") {
   const defs = `<defs><marker id="${id}-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#536872"/></marker></defs>`;
   let drawing = "";
   if (kind === "feedback") drawing = `<rect class="component" x="125" y="70" width="100" height="48" rx="4"/><text x="148" y="99">Amplifier A</text><circle class="component" cx="70" cy="94" r="15"/><text x="65" y="98">Σ</text><path class="wire" d="M24 94H55 M85 94H125 M225 94H350 M320 94V155H70V109"/><rect class="component" x="165" y="135" width="75" height="38" rx="4"/><text x="184" y="159">β network</text><text x="16" y="83">Vs</text><text x="355" y="98">Vo</text><text x="62" y="69">±</text><path class="signal-flow" d="M27 94H52 M88 94H118 M237 94H341"/><path class="current-flow" d="M327 94V148H249 M160 154H78V111"/>`;
-  else if (kind === "wien") drawing = `<path class="opamp" d="M200 65L260 105L200 145Z"/><path class="wire" d="M24 105H70 M70 105H95 M95 105H120 M160 105H200 M260 105H350 M350 105V46H160V65 M160 65H125"/><path class="component" d="M70 105l8-10 10 20 10-20 10 20"/><path class="component" d="M120 105v-8h20v16h-20"/><path class="component" d="M120 105V150H90"/><path class="component" d="M90 150v-8h30v16H90"/><path class="component" d="M200 46h-8v20h16V46"/><text x="76" y="88">R</text><text x="122" y="88">C</text><text x="91" y="174">R</text><text x="200" y="39">C</text><text x="215" y="101">+</text><text x="215" y="125">−</text><text x="22" y="94">Vin</text><text x="354" y="109">Vout</text><path class="signal-flow" d="M28 105H61 M274 105H342"/><path class="current-flow" d="M29 105H60 M85 105V139H85"/>`;
-  else if (kind === "hartley") drawing = `<path class="opamp" d="M215 65L275 105L215 145Z"/><path class="wire" d="M26 105H83 M83 105V53H130 M83 105V157H130 M130 53v104 M130 105H175 M195 105H215 M275 105H350 M350 105V53H175V65"/><path class="component" d="M130 53l-8 7 16 9-16 9 16 9-8 7"/><path class="component" d="M130 105l-8 7 16 9-16 9 16 9-8 7"/><path class="component" d="M175 105v-8h20v16h-20"/><text x="143" y="75">L1</text><text x="143" y="132">L2</text><text x="175" y="88">C</text><text x="231" y="103">+</text><text x="231" y="124">−</text><text x="23" y="94">Tap</text><text x="354" y="109">Vout</text><path class="signal-flow" d="M30 105H73 M290 105H342"/><path class="current-flow" d="M84 105V57H112 M84 105V151H112"/>`;
   else drawing = `<path class="wire" d="M24 105H120 M120 105H210 M210 105H340"/><path class="component" d="M120 105l10-10 10 20 10-20 10 20 10-20 10 10"/><text x="22" y="94">Input</text><text x="345" y="109">Output</text><path class="signal-flow" d="M29 105H111 M225 105H334"/><path class="current-flow" d="M29 105H111"/>`;
   return `<svg class="schematic" viewBox="0 0 390 205" role="img" aria-label="Teaching schematic with animated current and signal direction">${defs}${drawing}</svg>`;
 }
@@ -149,6 +160,21 @@ function bindLab(labElement) {
   const responseCanvas = labElement.querySelector(".response-canvas");
   const responseContext = responseCanvas?.getContext("2d");
   const outputs = labElement.querySelector(".measurement");
+  const isOscillator = ["oscillator", "wien", "hartley"].includes(lab.kind);
+  const timebaseSelect = labElement.querySelector(".scope-timebase");
+  const scopeStatus = labElement.querySelector(".scope-status");
+  let scopeRunning = true;
+  let captured = null;
+  const currentScope = () => {
+    const model = oscillatorScopeModel(lab.kind, inputs.map((input) => Number(input.value)));
+    const timebase = timebaseSelect.value === "auto" ? oscillatorAutoTimebase(model.frequency) : Number(timebaseSelect.value);
+    return { model, timebase };
+  };
+  const drawOscillator = (capture, label) => {
+    drawOscillatorScope(context, canvas.width, canvas.height, capture.model, capture.timebase);
+    const undersampled = capture.model.frequency * capture.timebase * 10 > canvas.width / 4;
+    scopeStatus.textContent = `${label} · ${formatTimebase(capture.timebase)} · CH2 rising at 0 V · ${Math.round(capture.model.frequency).toLocaleString()} Hz${undersampled ? " · Trace undersampled; choose a faster timebase" : ""}`;
+  };
   const draw = () => {
     const values = inputs.map((input) => Number(input.value));
     values.forEach((value, i) => {
@@ -156,13 +182,35 @@ function bindLab(labElement) {
       labElement.querySelector(`#${lab.id}-value-${i}`).textContent = formatted;
     });
     const model = simulate(lab.kind, values, lab.mode);
-    drawScope(context, canvas.width, canvas.height, model, lab.kind);
+    if (isOscillator) {
+      if (scopeRunning) drawOscillator(currentScope(), "Running");
+    } else {
+      drawScope(context, canvas.width, canvas.height, model, lab.kind);
+    }
     if (responseContext) drawResponse(responseContext, responseCanvas.width, responseCanvas.height, lab, values);
     outputs.innerHTML = model.readings.map(([label, value]) => `<div class="reading"><span>${escapeText(label)}</span><strong>${escapeText(value)}</strong></div>`).join("");
   };
   inputs.forEach((input) => input.addEventListener("input", draw));
+  if (isOscillator) {
+    timebaseSelect.addEventListener("change", () => { if (scopeRunning) drawOscillator(currentScope(), "Running"); });
+    labElement.querySelector(".scope-run").addEventListener("click", () => {
+      scopeRunning = true;
+      captured = null;
+      drawOscillator(currentScope(), "Running");
+    });
+    labElement.querySelector(".scope-single").addEventListener("click", () => {
+      captured = currentScope();
+      scopeRunning = false;
+      drawOscillator(captured, "Single capture");
+    });
+    labElement.querySelector(".scope-hold").addEventListener("click", () => {
+      if (scopeRunning) captured = currentScope();
+      scopeRunning = false;
+      drawOscillator(captured, "Held");
+    });
+  }
   draw();
-  animateCanvas(context, canvas, () => simulate(lab.kind, inputs.map((input) => Number(input.value)), lab.mode));
+  if (!isOscillator) animateCanvas(context, canvas, () => simulate(lab.kind, inputs.map((input) => Number(input.value)), lab.mode));
 }
 
 function formatControl(value, unit, labId, index) {
@@ -255,17 +303,17 @@ function simulate(kind, x, mode = "") {
     const loop = x[0], phaseError = x[1], freq = x[2];
     frequency = freq / 1000;
     gain = loop;
-    readings = [["Loop gain", loop.toFixed(2)], ["Phase error", `${phaseError}°`], ["Oscillation condition", Math.abs(loop - 1) < 0.08 && Math.abs(phaseError) < 12 ? "Near sustained" : "Not sustained"]];
+    readings = [["Loop gain", loop.toFixed(2)], ["Phase error", `${phaseError}°`], ["Oscillation condition", oscillatorCondition(oscillatorScopeModel(kind, x))]];
   } else if (kind === "wien") {
     const f0 = 1 / (2 * Math.PI * x[0] * x[1] * 1e-9);
     frequency = f0 / 1000;
     gain = x[2] / 3;
-    readings = [["Predicted frequency", `${Math.round(f0).toLocaleString()} Hz`], ["Required gain", "3.00"], ["Gain condition", Math.abs(x[2] - 3) < 0.08 ? "Near sustained" : x[2] > 3 ? "Growing / clipping" : "Decaying"]];
+    readings = [["Predicted frequency", `${Math.round(f0).toLocaleString()} Hz`], ["Required gain", "3.00"], ["Gain condition", oscillatorCondition(oscillatorScopeModel(kind, x))]];
   } else if (kind === "hartley") {
     const f0 = 1 / (2 * Math.PI * Math.sqrt(x[0] * 1e-6 * x[1] * 1e-9));
     frequency = f0 / 1000;
     gain = x[2];
-    readings = [["Predicted tank frequency", `${Math.round(f0).toLocaleString()} Hz`], ["Tank L total", `${x[0]} μH`], ["Oscillation condition", x[2] >= 1 ? "Starts / sustained model" : "Decays"]];
+    readings = [["Predicted tank frequency", `${Math.round(f0).toLocaleString()} Hz`], ["Tank L total", `${x[0]} μH`], ["Oscillation condition", oscillatorCondition(oscillatorScopeModel(kind, x))]];
   }
   return {
     amplitude,

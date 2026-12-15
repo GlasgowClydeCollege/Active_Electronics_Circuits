@@ -22,7 +22,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-size: 16px;
 button, input { font: inherit; }
 button { cursor: pointer; }
 a { color: var(--teal); }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #e8a181; outline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #e8a181; outline-offset: 3px; }
 
 .topbar {
   min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
@@ -144,7 +144,10 @@ h1 span { color: var(--gold); }
 .lab-content { display: grid; grid-template-columns: minmax(230px, .9fr) minmax(0, 1.3fr); gap: 14px; padding: 15px; }
 .schematic-panel, .instrument-panel { min-width: 0; border: 1px solid #e1e9e9; border-radius: 7px; background: #fff; padding: 12px; }
 .lab[data-kind="filter"] .schematic-panel, .lab[data-kind="filter"] .instrument-panel,
-.lab[data-kind="sallen-key"] .schematic-panel, .lab[data-kind="sallen-key"] .instrument-panel { grid-column: 1 / -1; }
+.lab[data-kind="sallen-key"] .schematic-panel, .lab[data-kind="sallen-key"] .instrument-panel,
+.lab[data-kind="oscillator"] .schematic-panel, .lab[data-kind="oscillator"] .instrument-panel,
+.lab[data-kind="wien"] .schematic-panel, .lab[data-kind="wien"] .instrument-panel,
+.lab[data-kind="hartley"] .schematic-panel, .lab[data-kind="hartley"] .instrument-panel { grid-column: 1 / -1; }
 .panel-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: #667780; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .flow-legend { display: flex; gap: 10px; text-transform: none; letter-spacing: 0; font-size: 9px; font-weight: 600; }
 .legend-current { color: #997100; }.legend-signal { color: #16835d; }
@@ -160,9 +163,10 @@ h1 span { color: var(--gold); }
 .opamp-schematic { min-width: 390px; }
 .filter-schematic { min-width: 590px; }
 .filter-bandpass { min-width: 740px; }
-.schematic-panel:has(.opamp-schematic), .schematic-panel:has(.filter-schematic) { overflow-x: auto; }
-.opamp-schematic .signal-flow, .filter-schematic .signal-flow { stroke-width: 2; transform: translateY(-3px); }
-.opamp-schematic .current-flow, .filter-schematic .current-flow { stroke-width: 2; transform: translateY(3px); }
+.oscillator-schematic { min-width: 590px; max-width: 750px; margin: auto; }
+.schematic-panel:has(.opamp-schematic), .schematic-panel:has(.filter-schematic), .schematic-panel:has(.oscillator-schematic) { overflow-x: auto; }
+.opamp-schematic .signal-flow, .filter-schematic .signal-flow, .oscillator-schematic .signal-flow { stroke-width: 2; transform: translateY(-3px); }
+.opamp-schematic .current-flow, .filter-schematic .current-flow, .oscillator-schematic .current-flow { stroke-width: 2; transform: translateY(3px); }
 .schematic-caption { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 @keyframes move-dots { to { stroke-dashoffset: -18; } }
 .scope-canvas { width: 100%; height: 160px; display: block; background: #0e2029; border-radius: 5px; }
@@ -171,6 +175,14 @@ h1 span { color: var(--gold); }
 .scope-legend { display: flex; gap: 15px; margin-top: 8px; font-size: 10px; color: var(--muted); }
 .scope-legend span::before { content: ""; display: inline-block; width: 8px; height: 3px; margin: 0 6px 2px 0; background: var(--green); }
 .scope-legend .output::before { background: #64a9ff; }
+.scope-controls { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.scope-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: var(--ink); font-size: 12px; font-weight: 700; }
+.scope-timebase { max-width: 100%; padding: 6px; border: 1px solid #bed4d1; border-radius: 5px; background: #fff; color: var(--ink); font: inherit; }
+.scope-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.scope-buttons button { padding: 6px 10px; border: 1px solid #bed4d1; border-radius: 5px; background: #f2f8f6; color: #175f5c; font-size: 11px; font-weight: 700; }
+.scope-buttons button:hover { background: #e5f2ef; }
+.scope-status, .scope-explanation { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.scope-status { color: #205e59; font-weight: 700; }
 .lab-controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 10px; }
 .control { border: 1px solid #e1e9e9; border-radius: 7px; background: #fff; padding: 10px; }
 .control label { display: flex; justify-content: space-between; gap: 6px; color: #566a73; font-size: 10px; font-weight: 700; }
