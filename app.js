@@ -130,9 +130,9 @@ function renderLab(lab) {
             <option value="auto">Auto (about 2 cycles)</option>
             ${oscillatorTimebases.map((value) => `<option value="${value}">${formatTimebase(value)}</option>`).join("")}
           </select></label>
-          <div class="scope-buttons"><button type="button" class="scope-run">Run</button><button type="button" class="scope-single">Single capture</button><button type="button" class="scope-hold">Hold</button></div>
+          <div class="scope-buttons"><button type="button" class="scope-run">Run</button><button type="button" class="scope-restart">Restart</button><button type="button" class="scope-single">Single capture</button><button type="button" class="scope-hold">Hold</button></div>
           <p class="scope-status" role="status"></p>
-          <p class="scope-explanation">Triggered on CH2 rising through 0 V. Single capture freezes a simulated sweep, including its timebase; Run resumes. The envelope and feedback amplitude are illustrative, not measured waveforms${lab.kind === "hartley" ? "; the feedback tap is modelled as half the output" : lab.kind === "colpitts" ? "; the unloaded capacitive tap uses C1/(C1 + C2)" : ""}.</p>
+          <p class="scope-explanation">The display advances through start-up at 4 simulated cycles per second, triggering each sweep on CH2 rising through 0 V. A steady triggered waveform stays visually still. Hold freezes the current sweep; Single captures a new sweep; Run resumes. Restart replays start-up without changing controls. Changing circuit controls restarts the running model; a held capture stays frozen until Run or Restart, while readings reflect the current controls. The envelope and feedback amplitude are illustrative, not measured waveforms${lab.kind === "hartley" ? "; the feedback tap is modelled as half the output" : lab.kind === "colpitts" ? "; the unloaded capacitive tap uses C1/(C1 + C2)" : ""}.</p>
         </div>` : ""}
         ${lab.kind === "filter" || lab.kind === "sallen-key" ? `<div class="response-panel"><div class="panel-label"><span>Frequency response · model</span><span>Magnitude · dB</span></div><canvas class="response-canvas" width="640" height="190" aria-label="Modeled filter frequency response"></canvas></div>` : ""}
       </div>
@@ -170,15 +170,23 @@ function bindLab(labElement) {
   const scopeStatus = labElement.querySelector(".scope-status");
   let scopeRunning = true;
   let captured = null;
+  let elapsedCycles = 0;
+  let lastRunTime = performance.now();
+  let circuitChanged = false;
+  const advanceClock = () => {
+    const now = performance.now();
+    if (scopeRunning) elapsedCycles += (now - lastRunTime) * 0.004;
+    lastRunTime = now;
+  };
   const currentScope = () => {
     const model = oscillatorScopeModel(lab.kind, inputs.map((input) => Number(input.value)));
     const timebase = timebaseSelect.value === "auto" ? oscillatorAutoTimebase(model.frequency) : Number(timebaseSelect.value);
-    return { model, timebase };
+    return { model, timebase, startCycle: Math.floor(elapsedCycles) };
   };
   const drawOscillator = (capture, label) => {
-    drawOscillatorScope(context, canvas.width, canvas.height, capture.model, capture.timebase);
+    drawOscillatorScope(context, canvas.width, canvas.height, capture.model, capture.timebase, capture.startCycle);
     const undersampled = capture.model.frequency * capture.timebase * 10 > canvas.width / 4;
-    scopeStatus.textContent = `${label} · ${formatTimebase(capture.timebase)} · CH2 rising at 0 V · ${Math.round(capture.model.frequency).toLocaleString()} Hz${undersampled ? " · Trace undersampled; choose a faster timebase" : ""}`;
+    scopeStatus.textContent = `${label} · cycle ${capture.startCycle} · ${formatTimebase(capture.timebase)} · CH2 rising at 0 V · ${Math.round(capture.model.frequency).toLocaleString()} Hz${undersampled ? " · Trace undersampled; choose a faster timebase" : ""}`;
   };
   const draw = () => {
     const values = inputs.map((input) => Number(input.value));
@@ -195,24 +203,59 @@ function bindLab(labElement) {
     if (responseContext) drawResponse(responseContext, responseCanvas.width, responseCanvas.height, lab, values);
     outputs.innerHTML = model.readings.map(([label, value]) => `<div class="reading"><span>${escapeText(label)}</span><strong>${escapeText(value)}</strong></div>`).join("");
   };
-  inputs.forEach((input) => input.addEventListener("input", draw));
+  inputs.forEach((input) => input.addEventListener("input", () => {
+    if (isOscillator) {
+      if (scopeRunning) { elapsedCycles = 0; lastRunTime = performance.now(); }
+      else circuitChanged = true;
+    }
+    draw();
+  }));
   if (isOscillator) {
     timebaseSelect.addEventListener("change", () => { if (scopeRunning) drawOscillator(currentScope(), "Running"); });
     labElement.querySelector(".scope-run").addEventListener("click", () => {
+      if (!scopeRunning && circuitChanged) elapsedCycles = 0;
+      lastRunTime = performance.now();
       scopeRunning = true;
+      circuitChanged = false;
+      captured = null;
+      drawOscillator(currentScope(), "Running");
+    });
+    labElement.querySelector(".scope-restart").addEventListener("click", () => {
+      elapsedCycles = 0;
+      lastRunTime = performance.now();
+      scopeRunning = true;
+      circuitChanged = false;
       captured = null;
       drawOscillator(currentScope(), "Running");
     });
     labElement.querySelector(".scope-single").addEventListener("click", () => {
+      advanceClock();
+      if (circuitChanged) elapsedCycles = 0;
+      circuitChanged = false;
       captured = currentScope();
       scopeRunning = false;
       drawOscillator(captured, "Single capture");
     });
     labElement.querySelector(".scope-hold").addEventListener("click", () => {
-      if (scopeRunning) captured = currentScope();
+      if (scopeRunning) { advanceClock(); captured = currentScope(); }
       scopeRunning = false;
       drawOscillator(captured, "Held");
     });
+    const animation = { frame: null };
+    let displayedCycle = 0;
+    const tick = () => {
+      if (scopeRunning) {
+        advanceClock();
+        const cycle = Math.floor(elapsedCycles);
+        if (cycle !== displayedCycle) {
+          displayedCycle = cycle;
+          drawOscillator(currentScope(), "Running");
+        }
+      }
+      animation.frame = requestAnimationFrame(tick);
+    };
+    animationFrames.push(animation);
+    animation.frame = requestAnimationFrame(tick);
   }
   draw();
   if (!isOscillator) animateCanvas(context, canvas, () => simulate(lab.kind, inputs.map((input) => Number(input.value)), lab.mode));

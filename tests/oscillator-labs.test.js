@@ -5,9 +5,9 @@ const vm = require("node:vm");
 const path = require("node:path");
 
 const script = fs.readFileSync(path.join(__dirname, "../oscillator-labs.js"), "utf8");
-const { schematic, model, sample, autoTimebase, condition } = vm.runInNewContext(`${script}
+const { schematic, model, sample, autoTimebase, condition, draw } = vm.runInNewContext(`${script}
   ({ schematic: oscillatorSchematic, model: oscillatorScopeModel,
-     sample: oscillatorSample, autoTimebase: oscillatorAutoTimebase, condition: oscillatorCondition })`);
+     sample: oscillatorSample, autoTimebase: oscillatorAutoTimebase, condition: oscillatorCondition, draw: drawOscillatorScope })`);
 
 test("Wien bridge shows the series RC, parallel RC and gain divider", () => {
   const svg = schematic("wien", "wien-test");
@@ -72,4 +72,25 @@ test("output grows or decays with loop gain and clips at the rails", () => {
   assert.equal(condition(model("wien", [10000, 10, 3])), "Near sustained");
   const phaseError = model("oscillator", [1.05, 180, 1000]);
   assert.ok(atCycle(phaseError, 2.25) < atCycle(phaseError, 0.25));
+});
+
+test("successive triggered sweeps show the evolving start-up envelope", () => {
+  const growing = model("wien", [10000, 10, 4]);
+  function sweep(cycle) {
+    const strokes = [];
+    let points;
+    const context = {
+      clearRect() {}, fillRect() {}, fillText() {},
+      beginPath() { points = []; },
+      moveTo(x, y) { points.push([x, y]); },
+      lineTo(x, y) { points.push([x, y]); },
+      stroke() { strokes.push(points); }
+    };
+    draw(context, 100, 240, growing, 0.2 / growing.frequency, cycle);
+    return strokes.at(-1);
+  }
+  const initial = sweep(0), later = sweep(6);
+  assert.ok(Math.abs(initial[0][1] - 120) < 1e-8);
+  assert.ok(Math.abs(later[0][1] - 120) < 1e-8);
+  assert.ok(Math.abs(later[12][1] - 120) > Math.abs(initial[12][1] - 120));
 });

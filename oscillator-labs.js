@@ -109,7 +109,7 @@ function oscillatorCondition(model) {
     : effectiveGain > 1 ? "Growing / clipping" : "Decaying";
 }
 
-function drawOscillatorScope(ctx, width, height, model, timebase) {
+function drawOscillatorScope(ctx, width, height, model, timebase, startCycle = 0) {
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = "#0e2029"; ctx.fillRect(0, 0, width, height);
   ctx.strokeStyle = "#253c47"; ctx.lineWidth = 1;
@@ -118,7 +118,7 @@ function drawOscillatorScope(ctx, width, height, model, timebase) {
   for (const [channel, color] of [["feedback", "#28c78a"], ["output", "#64a9ff"]]) {
     ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2;
     for (let px = 0; px < width; px++) {
-      const sample = oscillatorSample(model, px / width * timebase * 10);
+      const sample = oscillatorSample(model, startCycle / model.frequency + px / width * timebase * 10);
       const y = height / 2 - sample[channel] * height / 6;
       if (px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
     }
