@@ -120,6 +120,7 @@ h1 span { color: var(--gold); }
 .feedback-diagram .diagram-sigma { fill: #242021; font-size: 16px; font-weight: 750; }
 .feedback-diagram .diagram-sum { fill: #f7f3ee; stroke: #655b55; stroke-width: 1.5; }
 .feedback-diagram .diagram-wire { fill: none; stroke: #655b55; stroke-width: 1.6; }
+.feedback-diagram .diagram-bridge-under { fill: none; stroke: #fff; stroke-width: 6; }
 .feedback-diagram .diagram-forward { fill: none; stroke: #2a7b76; stroke-width: 2; }
 .feedback-diagram .diagram-feedback, .feedback-diagram .diagram-sample { fill: none; stroke: #d97757; stroke-width: 2; }
 .feedback-diagram .diagram-feedback { stroke-dasharray: 4 3; }
@@ -135,6 +136,8 @@ h1 span { color: var(--gold); }
 .feedback-diagram .diagram-source { fill: #fff; stroke: #655b55; stroke-width: 1.6; }
 .feedback-diagram .diagram-source-arrow { fill: none; stroke: #655b55; stroke-width: 1.6; }
 .feedback-diagram .diagram-polarity, .feedback-diagram .diagram-port { fill: #242021; font-size: 11px; font-weight: 700; }
+.feedback-diagram .diagram-large { fill: #242021; font-size: 32px; font-weight: 700; }
+.feedback-diagram .diagram-port-label { fill: #655b55; font-size: 9px; }
 .feedback-diagram .diagram-signal-flow, .feedback-diagram .diagram-current-flow { fill: none; stroke-dasharray: 2 7; stroke-linecap: round; animation: move-dots 1s linear infinite; }
 .feedback-diagram .diagram-signal-flow { stroke: #16835d; stroke-width: 2; }
 .feedback-diagram .diagram-current-flow { stroke: #d3a000; stroke-width: 2.4; transform: translateY(3px); animation-duration: .75s; }
