@@ -1,6 +1,6 @@
 // These diagrams are teaching representations, not construction-ready circuits.
 function oscillatorSchematic(kind, id) {
-  if (!["oscillator", "wien", "hartley"].includes(kind)) return null;
+  if (!["oscillator", "wien", "hartley", "colpitts"].includes(kind)) return null;
   const wire = (d) => `<path class="wire" d="${d}"/>`;
   const text = (x, y, value) => `<text x="${x}" y="${y}">${value}</text>`;
   const node = (x, y) => `<circle class="junction" cx="${x}" cy="${y}" r="3"/>`;
@@ -41,6 +41,18 @@ function oscillatorSchematic(kind, id) {
       ${text(315, 270, "Tap / CH1")}${text(18, 405, "Stage includes phase inversion, bias and coupling as required.")}
       ${text(18, 425, "L total = L1 + L2; mutual coupling neglected in the model.")}`;
     flows = flow("signal", "M245 150H530") + flow("signal", "M530 280H300V390H50V155") + flow("current", "M400 155V355H530");
+  } else if (kind === "colpitts") {
+    base = `${text(18, 22, "Conceptual Colpitts tank and gain block (not a construction circuit)")}
+      <rect class="component" x="85" y="115" width="160" height="70" rx="4"/>
+      ${text(106, 143, "Gain / phase stage")}${text(108, 163, "and bias coupling")}
+      ${wire("M245 150H540 M540 150V190 M540 250V355 M400 150V190 M400 236V280 M400 326V355 M400 355H540 M400 255H300V390H50V150H85")}
+      ${wire("M540 190c-12 0 -12 12 0 12 c-12 0 -12 12 0 12 c-12 0 -12 12 0 12 c-12 0 -12 12 0 12 c-12 0 -12 12 0 12")}
+      ${capacitorV(400, 190, "C1")}${capacitorV(400, 280, "C2")}${ground(540, 355)}
+      ${node(400, 150)}${node(540, 150)}${node(400, 255)}
+      ${text(555, 220, "L")}${text(546, 140, "Tank / CH2")}${text(312, 245, "Tap / CH1")}
+      ${text(18, 405, "Stage includes phase inversion, bias and coupling as required.")}
+      ${text(18, 425, "Ideal tank ignores active-device loading and stray capacitance.")}`;
+    flows = flow("signal", "M245 150H530") + flow("signal", "M400 255H300V390H50V155") + flow("current", "M400 155V355H530");
   } else {
     base = `${text(18, 22, "Oscillation condition: |Aβ| = 1, loop phase = 0° modulo 360°")}
       <rect class="component" x="235" y="90" width="150" height="60" rx="4"/>
@@ -51,7 +63,7 @@ function oscillatorSchematic(kind, id) {
       ${text(132, 105, "Feedback / CH1")}${text(18, 355, "Block diagram: phase and gain represent the complete loop.")}`;
     flows = flow("signal", "M140 120H230") + flow("signal", "M390 120H530V270H390") + flow("signal", "M230 270H130V130");
   }
-  return `<svg class="schematic oscillator-schematic" viewBox="0 0 680 440" role="img" aria-label="${kind === "wien" ? "Wien bridge oscillator with RC positive feedback and resistive negative feedback" : kind === "hartley" ? "Hartley oscillator conceptual gain block, tapped inductor and capacitor" : "Oscillator amplifier and frequency-selective feedback block diagram"}">${defs}${base}${flows}</svg>`;
+  return `<svg class="schematic oscillator-schematic" viewBox="0 0 680 440" role="img" aria-label="${kind === "wien" ? "Wien bridge oscillator with RC positive feedback and resistive negative feedback" : kind === "hartley" ? "Hartley oscillator conceptual gain block, tapped inductor and capacitor" : kind === "colpitts" ? "Colpitts oscillator conceptual gain block, inductor and capacitive divider" : "Oscillator amplifier and frequency-selective feedback block diagram"}">${defs}${base}${flows}</svg>`;
 }
 
 function oscillatorScopeModel(kind, values) {
@@ -60,6 +72,10 @@ function oscillatorScopeModel(kind, values) {
   }
   if (kind === "wien") {
     return { frequency: 1 / (2 * Math.PI * values[0] * values[1] * 1e-9), loopGain: values[2] / 3, phaseError: 0, feedbackFraction: 1 / 3 };
+  }
+  if (kind === "colpitts") {
+    const equivalent = values[1] * values[2] / (values[1] + values[2]);
+    return { frequency: 1 / (2 * Math.PI * Math.sqrt(values[0] * 1e-6 * equivalent * 1e-9)), loopGain: values[3], phaseError: 0, feedbackFraction: values[1] / (values[1] + values[2]) };
   }
   return { frequency: 1 / (2 * Math.PI * Math.sqrt(values[0] * 1e-6 * values[1] * 1e-9)), loopGain: values[2], phaseError: 0, feedbackFraction: 0.5 };
 }

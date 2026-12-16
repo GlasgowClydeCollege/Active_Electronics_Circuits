@@ -33,6 +33,7 @@ const courseData = [
       {
         title: "Thermal noise and signal-to-noise ratio",
         summary: "Calculate resistor noise, signal-to-noise ratio and noise factor, and distinguish feedback's effect on signal and noise.",
+        supplement: "noise",
         content: `<p>Thermal agitation in a resistor produces noise even without a signal. For a resistor <em>R</em> at absolute temperature <em>T</em>, over bandwidth <em>B</em>, the open-circuit RMS noise voltage is:</p>
           <div class="equation"><math display="block"><mrow><msub><mi>v</mi><mrow><mi>n</mi><mo>,</mo><mi>rms</mi></mrow></msub><mo>=</mo><msqrt><mn>4</mn><mi>k</mi><mi>T</mi><mi>R</mi><mi>B</mi></msqrt><mo>,</mo><mspace width="1em"/><mi>k</mi><mo>=</mo><mn>1.380649</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>23</mn></mrow></msup><mtext> J/K</mtext></mrow></math></div>
           <p>Use the equivalent noise bandwidth, not necessarily the −3 dB bandwidth. Independent noise powers add; correlated noise requires a correlation term. For 10 kΩ at 300 K over an ideal 20 kHz noise bandwidth, the RMS noise voltage is approximately 1.82 μV.</p>
@@ -49,6 +50,7 @@ const courseData = [
       {
         title: "Basic amplifiers, follower and summer",
         summary: "Apply negative feedback and Kirchhoff's current law to the basic voltage amplifier configurations.",
+        supplement: "basic",
         content: `<p>For ideal op-amps operating linearly with negative feedback, input currents are zero and the inputs have equal voltage. In an inverting amplifier, the non-inverting input is grounded; input resistor <em>R<sub>in</sub></em> connects the source to the inverting node and feedback resistor <em>R<sub>f</sub></em> connects output to that node. In a non-inverting amplifier, the source drives the positive input and a divider <em>R<sub>f</sub></em>, <em>R<sub>g</sub></em> feeds the negative input.</p>
           <div class="equation"><math display="block"><mrow><msub><mi>A</mi><mi>inv</mi></msub><mo>=</mo><mo>−</mo><mfrac><msub><mi>R</mi><mi>f</mi></msub><msub><mi>R</mi><mi>in</mi></msub></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>A</mi><mi>noninv</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><msub><mi>R</mi><mi>f</mi></msub><msub><mi>R</mi><mi>g</mi></msub></mfrac></mrow></math></div>
           <p>A voltage follower connects output directly to the inverting input: its ideal gain is +1, with high input and low output resistance. An inverting summing amplifier connects each input through its own resistor to the virtual-earth node:</p>
@@ -59,6 +61,7 @@ const courseData = [
       {
         title: "Differentiator and difference amplifier",
         summary: "Relate output to input rate of change and subtract two voltages using matched resistor ratios.",
+        supplement: "differential",
         content: `<p>An ideal inverting differentiator has a capacitor at its input and a feedback resistor. Its capacitor current flows through the feedback resistor, giving:</p>
           <div class="equation"><math display="block"><mrow><msub><mi>v</mi><mi>o</mi></msub><mo>=</mo><mo>−</mo><msub><mi>R</mi><mi>f</mi></msub><mi>C</mi><mfrac><mrow><mi>d</mi><msub><mi>v</mi><mi>i</mi></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>H</mi><mo>(</mo><mi>j</mi><mi>ω</mi><mo>)</mo><mo>=</mo><mo>−</mo><mi>j</mi><mi>ω</mi><msub><mi>R</mi><mi>f</mi></msub><mi>C</mi></mrow></math></div>
           <p>A rising linear ramp therefore produces a constant negative output. An ideal differentiator amplifies high-frequency noise; practical circuits limit its bandwidth with an input series resistor and often a feedback capacitor.</p>
@@ -150,6 +153,7 @@ const courseData = [
       {
         title: "Passive RC and LR filters and loading",
         summary: "Analyse first-order passive filters and explain how source and load impedances change their response.",
+        supplement: "passive",
         content: `<p>A series RC circuit with the output across the capacitor is low-pass; taking the output across the resistor gives a high-pass. For an ideal voltage source and an unloaded output, both have corner frequency:</p>
           <div class="equation"><math display="block"><mrow><msub><mi>f</mi><mi>c</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><mi>R</mi><mi>C</mi></mrow></mfrac></mrow></math></div>
           <p>In a series LR circuit, the output across <em>R</em> is low-pass and the output across <em>L</em> is high-pass. With ideal components and no loading, the magnitude of the inductive reactance equals <em>R</em> at:</p>
@@ -298,6 +302,7 @@ const courseData = [
         content: `<p>The Colpitts oscillator uses an inductor and two series capacitors to form its resonant tank. The capacitors' junction provides the feedback tap, in contrast to the tapped inductance in a Hartley oscillator. An active amplifier and suitable bias network replace tank losses; the complete loop must have the correct phase and sufficient gain for start-up.</p>
           <div class="equation"><math display="block"><mrow><msub><mi>C</mi><mi>eq</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>C</mi><mn>1</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mrow><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>f</mi><mn>0</mn></msub><mo>≈</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><msqrt><mi>L</mi><msub><mi>C</mi><mi>eq</mi></msub></msqrt></mrow></mfrac></mrow></math></div>
           <p>For <em>L = 100 μH</em> and <em>C<sub>1</sub> = C<sub>2</sub> = 20 nF</em>, the equivalent capacitance is 10 nF and the ideal tank frequency is approximately 159 kHz. The capacitance ratio influences the feedback fraction and the gain needed; the precise relationship depends on topology and loading. Device capacitances, coil resistance and stray coupling shift the real frequency.</p>`,
+        lab: { id: "osc-colpitts", kind: "colpitts", title: "Lab · Colpitts oscillator", summary: "Change L, C1 and C2 to tune the ideal tank. Loop gain is independently adjustable in this conceptual model; the gain and bias block is not a construction-ready amplifier.", controls: ["Inductance L", "Capacitance C1", "Capacitance C2", "Loop gain"], default: [100, 20, 20, 1.05], ranges: [[10, 470, 5], [1, 100, 1], [1, 100, 1], [0.5, 1.5, 0.01]], units: [" μH", " nF", " nF", ""], quiz: [{q:"For C1 = C2 = 20 nF, the equivalent series capacitance is:", options:["10 nF","20 nF","40 nF"], answer:0, why:"Ceq = C1C2/(C1 + C2)."}, {q:"Increasing the equivalent tank capacitance, with fixed L, will:", options:["Lower the ideal resonant frequency","Raise the ideal resonant frequency","Leave it unchanged"], answer:0, why:"The ideal frequency varies inversely with the square root of LCeq."}] },
         quiz: [{q:"Which component provides the feedback tap in a Colpitts tank?", options:["A capacitive divider","A tapped inductor","A single series resistor"], answer:0, why:"Two series capacitors form the divider; the Hartley uses a tapped or split inductor."},{q:"Two 20 nF series capacitors have an ideal equivalent capacitance of:", options:["10 nF","20 nF","40 nF"], answer:0, why:"Ceq = C1C2/(C1 + C2) = 10 nF."}]
       }
     ]

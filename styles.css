@@ -168,6 +168,10 @@ h1 span { color: var(--gold); }
 .opamp-schematic .signal-flow, .filter-schematic .signal-flow, .oscillator-schematic .signal-flow { stroke-width: 2; transform: translateY(-3px); }
 .opamp-schematic .current-flow, .filter-schematic .current-flow, .oscillator-schematic .current-flow { stroke-width: 2; transform: translateY(3px); }
 .schematic-caption { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.supplementary-lab .schematic-panel, .supplementary-lab .instrument-panel,
+.lab[data-kind="colpitts"] .schematic-panel, .lab[data-kind="colpitts"] .instrument-panel { grid-column: 1 / -1; }
+.supplementary-mode { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 12px; font-weight: 700; }
+.supplementary-mode select { padding: 6px; border: 1px solid #bed4d1; border-radius: 5px; background: #fff; color: var(--ink); font: inherit; }
 @keyframes move-dots { to { stroke-dashoffset: -18; } }
 .scope-canvas { width: 100%; height: 160px; display: block; background: #0e2029; border-radius: 5px; }
 .response-panel { margin-top: 16px; }

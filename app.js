@@ -31,7 +31,8 @@ function selectSection(id) {
     <div class="topic-grid">${section.topics.map((topic, index) => renderTopic(section, topic, index)).join("")}</div>`;
   courseView.scrollIntoView({ behavior: "smooth", block: "start" });
   courseView.querySelectorAll(".quiz").forEach(bindQuiz);
-  courseView.querySelectorAll(".lab").forEach(bindLab);
+  courseView.querySelectorAll(".lab:not(.supplementary-lab)").forEach(bindLab);
+  courseView.querySelectorAll(".supplementary-lab").forEach(bindSupplementaryLab);
   if (!completed.has(id)) {
     completed.add(id);
     localStorage.setItem("aec-progress", JSON.stringify([...completed]));
@@ -44,6 +45,7 @@ function renderTopic(section, topic, index) {
     <header class="topic-header"><div class="topic-kicker">Section ${index + 1} · ${escapeText(section.title)}</div><h3>${escapeText(topic.title)}</h3><p>${escapeText(topic.summary)}</p></header>
     <div class="topic-body"><div class="learning-copy">${topic.content}</div>${section.id === "feedback" && index === 0 ? feedbackTopologyDiagrams() : ""}${topic.note ? `<div class="note">${topic.note}</div>` : ""}
       ${topic.lab ? renderLab(topic.lab) : ""}
+      ${topic.supplement ? renderSupplementaryLab(topic.supplement) : ""}
       ${renderQuiz(`${section.id}-${index}-lesson`, "Knowledge check", topic.quiz)}
       ${topic.lab ? renderQuiz(`${topic.lab.id}-quiz`, "Lab knowledge check", topic.lab.quiz, true) : ""}
     </div></article>`;
@@ -63,7 +65,9 @@ function bindQuiz(quizElement) {
   const isLab = quizElement.dataset.labQuiz;
   const section = courseData.find((item) => item.topics.some((topic) => topic.lab?.id === id.replace("-quiz", "")));
   let questions;
-  if (isLab) {
+  if (id.endsWith("-supplement")) {
+    questions = supplementaryLabs[id.slice(0, -"-supplement".length)].quiz;
+  } else if (isLab) {
     const labId = id.replace("-quiz", "");
     questions = section.topics.find((topic) => topic.lab?.id === labId).lab.quiz;
   } else {
@@ -103,7 +107,7 @@ function bindQuiz(quizElement) {
 }
 
 function renderLab(lab) {
-  const isOscillator = ["oscillator", "wien", "hartley"].includes(lab.kind);
+  const isOscillator = ["oscillator", "wien", "hartley", "colpitts"].includes(lab.kind);
   const controls = lab.controls.map((label, index) => {
     const [min, max, step] = lab.ranges[index];
     const displayLabel = index === 0 && lab.kind === "filter" && ["lowpass", "highpass"].includes(lab.mode) ? "Natural frequency" : label;
@@ -128,7 +132,7 @@ function renderLab(lab) {
           </select></label>
           <div class="scope-buttons"><button type="button" class="scope-run">Run</button><button type="button" class="scope-single">Single capture</button><button type="button" class="scope-hold">Hold</button></div>
           <p class="scope-status" role="status"></p>
-          <p class="scope-explanation">Triggered on CH2 rising through 0 V. Single capture freezes a simulated sweep, including its timebase; Run resumes. The envelope and feedback amplitude are illustrative, not measured waveforms${lab.kind === "hartley" ? "; the feedback tap is modelled as half the output" : ""}.</p>
+          <p class="scope-explanation">Triggered on CH2 rising through 0 V. Single capture freezes a simulated sweep, including its timebase; Run resumes. The envelope and feedback amplitude are illustrative, not measured waveforms${lab.kind === "hartley" ? "; the feedback tap is modelled as half the output" : lab.kind === "colpitts" ? "; the unloaded capacitive tap uses C1/(C1 + C2)" : ""}.</p>
         </div>` : ""}
         ${lab.kind === "filter" || lab.kind === "sallen-key" ? `<div class="response-panel"><div class="panel-label"><span>Frequency response · model</span><span>Magnitude · dB</span></div><canvas class="response-canvas" width="640" height="190" aria-label="Modeled filter frequency response"></canvas></div>` : ""}
       </div>
@@ -161,7 +165,7 @@ function bindLab(labElement) {
   const responseCanvas = labElement.querySelector(".response-canvas");
   const responseContext = responseCanvas?.getContext("2d");
   const outputs = labElement.querySelector(".measurement");
-  const isOscillator = ["oscillator", "wien", "hartley"].includes(lab.kind);
+  const isOscillator = ["oscillator", "wien", "hartley", "colpitts"].includes(lab.kind);
   const timebaseSelect = labElement.querySelector(".scope-timebase");
   const scopeStatus = labElement.querySelector(".scope-status");
   let scopeRunning = true;
@@ -315,6 +319,10 @@ function simulate(kind, x, mode = "") {
     frequency = f0 / 1000;
     gain = x[2];
     readings = [["Predicted tank frequency", `${Math.round(f0).toLocaleString()} Hz`], ["Tank L total", `${x[0]} μH`], ["Oscillation condition", oscillatorCondition(oscillatorScopeModel(kind, x))]];
+  } else if (kind === "colpitts") {
+    const equivalent = x[1] * x[2] / (x[1] + x[2]);
+    const model = oscillatorScopeModel(kind, x);
+    readings = [["Predicted tank frequency", `${Math.round(model.frequency).toLocaleString()} Hz`], ["Equivalent capacitance", `${equivalent.toFixed(2)} nF`], ["Oscillation condition", oscillatorCondition(model)]];
   }
   return {
     amplitude,

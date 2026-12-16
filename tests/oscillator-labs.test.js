@@ -34,6 +34,21 @@ test("Hartley block diagram connects its tapped inductors and parallel capacitor
   assert.equal(schematic("filter", "other"), null);
 });
 
+test("Colpitts tank uses the series capacitors for resonance and the tap", () => {
+  const svg = schematic("colpitts", "colpitts-test");
+  assert.match(svg, /M400 236V280/);
+  assert.match(svg, /M400 255H300V390H50V150H85/);
+  assert.match(svg, />C1</);
+  assert.match(svg, />C2</);
+  assert.match(svg, /not a construction circuit/);
+  const equal = model("colpitts", [100, 20, 20, 1]);
+  assert.ok(Math.abs(equal.frequency - 159154.94) < 0.1);
+  assert.equal(equal.feedbackFraction, 0.5);
+  const unequal = model("colpitts", [100, 10, 30, 1]);
+  assert.equal(unequal.feedbackFraction, 0.25);
+  assert.ok(unequal.frequency > equal.frequency);
+});
+
 test("scope uses the actual oscillator frequency and scales the timebase", () => {
   const wien = model("wien", [10000, 10, 3]);
   const hartley = model("hartley", [100, 10, 1]);
